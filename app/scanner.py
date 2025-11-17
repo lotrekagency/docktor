@@ -15,6 +15,7 @@ from docker.models.containers import Container
 
 from settings import settings
 from domain_types import ScanResult, Vulnerability
+from registry_utils import check_image_update
 
 logger = logging.getLogger("scanner.scan")
 
@@ -107,12 +108,19 @@ def scan_image(image_ref: str) -> ScanResult:
                 vulnerabilities.append(sv)
     except Exception:
         pass
+    
+    # Check if image update is available
+    update_available, latest_digest, registry_url = check_image_update(image_ref)
+    
     return ScanResult(
         image=image_ref,
         findings=findings,
         sev_counts=sev_counts,
         json_path=json_path,
         vulnerabilities=vulnerabilities,
+        update_available=update_available,
+        latest_digest=latest_digest,
+        registry_url=registry_url,
     )
 
 

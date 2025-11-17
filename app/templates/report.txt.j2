@@ -7,6 +7,7 @@ Generated at: {{ generated_at }}
 Image: {{ r.image }}
   Containers: {{ r.binds|join(', ') if r.binds else '-' }}
   Findings: {{ r.findings }} ({% if r.sev_counts %}{% for sev, count in r.sev_counts|dictsort %}{{ sev }}:{{ count }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}no severity breakdown{% endif %})
+  {% if r.update_available %}Update Status: ⚠️  UPDATE AVAILABLE - A newer version is available in the registry{% else %}Update Status: ✓ Up to date{% endif %}
 
 {% endfor %}
 {% if grouped_vulnerabilities %}Vulnerabilities 

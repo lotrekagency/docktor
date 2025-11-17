@@ -33,6 +33,9 @@ class ScanResult:
         json_path: Path to the JSON artifact produced by Trivy.
         vulnerabilities: Flat list of vulnerabilities (subset of fields).
         containers: Names of containers that use this image (populated post-scan).
+        update_available: Whether a newer version is available in the registry.
+        latest_digest: The digest of the latest image in the registry.
+        registry_url: URL to the image in the registry (Docker Hub or other).
     """
 
     image: str
@@ -41,6 +44,9 @@ class ScanResult:
     json_path: str = ""
     vulnerabilities: List[Vulnerability] = field(default_factory=list)
     containers: List[str] = field(default_factory=list)
+    update_available: bool = False
+    latest_digest: str = ""
+    registry_url: str = ""
 
     def severity_breakdown(self) -> str:
         """Return a deterministic string used in text & markdown outputs."""
