@@ -15,6 +15,8 @@ Environment variables:
   LOG_LEVEL (str)    - Logging level (default: INFO)
   MIN_NOTIFY_SEVERITY (str) - Minimum severity that triggers email and inclusion in body (default: LOW)
   SCAN_SCOPE (str) - What containers to scan: 'ALL' (default) for all Docker containers visible to the daemon, 'COMPOSE' to restrict to containers that share the same docker-compose project label as this service.
+  PREVENT_REDUNDANT_REPORTS (bool) - If true, only send email if scan results changed since last run (default: false)
+  STATE_FILE (str) - Path to file storing last execution hash (default: /tmp/docktor_state.json)
 """
 from __future__ import annotations
 
@@ -40,6 +42,8 @@ class Settings:
     log_level: str
     min_notify_severity: str
     scan_scope: str  # 'ALL' or 'COMPOSE'
+    prevent_redundant_reports: bool
+    state_file: pathlib.Path
 
     @staticmethod
     def load() -> "Settings":
@@ -67,6 +71,8 @@ class Settings:
             log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
             min_notify_severity=os.getenv("MIN_NOTIFY_SEVERITY", "LOW").upper(),
             scan_scope=os.getenv("SCAN_SCOPE", "ALL").upper(),
+            prevent_redundant_reports=os.getenv("PREVENT_REDUNDANT_REPORTS", "false").lower() in ["true", "1", "yes"],
+            state_file=pathlib.Path(os.getenv("STATE_FILE", "/tmp/docktor_state.json")),
         )
 
 settings = Settings.load()
