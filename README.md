@@ -70,6 +70,8 @@ Complete list (see `app/settings.py`). Defaults shown in parentheses.
 | `LOG_LEVEL` | str | `INFO` | Python logging level |
 | `MIN_NOTIFY_SEVERITY` | str | `LOW` | Minimum severity that triggers email + inclusion in summaries |
 | `SCAN_SCOPE` | str | `ALL` | `ALL` = every visible container, `COMPOSE` = restrict to own compose project |
+| `PREVENT_REDUNDANT_REPORTS` | bool | `false` | If true, email only when scan results differ from the previous run |
+| `STATE_FILE` | str | `/tmp/docktor_state.json` | Path to the JSON file storing the last results hash |
 | `REGISTRY_CACHE_FILE` | str | `/tmp/docktor_registry_cache.json` | Path to persist registry digests between runs |
 | `REGISTRY_CACHE_TTL_SECONDS` | int | `21600` | Seconds to reuse cached registry digests before refreshing |
 | `REGISTRY_RATE_LIMIT_BACKOFF_SECONDS` | int | `900` | Cooldown duration after a registry 429 response |
