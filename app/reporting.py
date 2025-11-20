@@ -97,6 +97,9 @@ def render_reports(results: List[ScanResult]) -> ReportBodies:
                 "findings": r.findings,
                 "sev_counts": r.sev_counts,
                 "binds": r.containers,
+                "update_available": r.update_available,
+                "latest_digest": r.latest_digest,
+                "registry_url": r.registry_url,
             }
             for r in results
         ],

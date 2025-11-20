@@ -20,6 +20,7 @@ from email_utils import send_email_with_attachments
 from scanner import enumerate_containers, scan_all
 from reporting import render_reports, build_attachments
 from domain_types import Attachment, ScanResult, meets_threshold
+from state_utils import compute_results_hash, load_last_hash, save_current_hash
 
 logger = logging.getLogger("scanner")
 
@@ -50,6 +51,21 @@ def main() -> None:
         )
         return
 
+    # Check if results have changed since last run (if enabled)
+    if settings.prevent_redundant_reports:
+        current_hash = compute_results_hash(results)
+        last_hash = load_last_hash(settings.state_file)
+        
+        if last_hash and current_hash == last_hash:
+            logger.info(
+                "Scan results unchanged since last execution (hash: %s); notification suppressed.",
+                current_hash[:16],
+            )
+            return
+        
+        logger.info("Scan results have changed (new hash: %s)", current_hash[:16])
+        # Save the new hash after successful email send
+    
     body, html_body = render_reports(results)
     attachments: List[Attachment] = build_attachments(results)
 
@@ -66,6 +82,10 @@ def main() -> None:
         attachments=attachments,
         html_body=html_body,
     )
+    
+    # Save the hash after successful email send (if redundancy prevention is enabled)
+    if settings.prevent_redundant_reports:
+        save_current_hash(settings.state_file, current_hash)
 
 
 if __name__ == "__main__":

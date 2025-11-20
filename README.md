@@ -70,6 +70,14 @@ Complete list (see `app/settings.py`). Defaults shown in parentheses.
 | `LOG_LEVEL` | str | `INFO` | Python logging level |
 | `MIN_NOTIFY_SEVERITY` | str | `LOW` | Minimum severity that triggers email + inclusion in summaries |
 | `SCAN_SCOPE` | str | `ALL` | `ALL` = every visible container, `COMPOSE` = restrict to own compose project |
+| `PREVENT_REDUNDANT_REPORTS` | bool | `false` | If true, email only when scan results differ from the previous run |
+| `STATE_FILE` | str | `/tmp/docktor_state.json` | Path to the JSON file storing the last results hash |
+| `REGISTRY_CACHE_FILE` | str | `/tmp/docktor_registry_cache.json` | Path to persist registry digests between runs |
+| `REGISTRY_CACHE_TTL_SECONDS` | int | `21600` | Seconds to reuse cached registry digests before refreshing |
+| `REGISTRY_RATE_LIMIT_BACKOFF_SECONDS` | int | `900` | Cooldown duration after a registry 429 response |
+| `REGISTRY_AUTH_USERNAME` | str | `` (empty) | Optional registry username (recommended for Docker Hub to avoid 429s) |
+| `REGISTRY_AUTH_PASSWORD` | str | `` (empty) | Optional registry password or token |
+| `REGISTRY_AUTH_SERVER` | str | `https://index.docker.io/v1/` | Registry server URL passed to `docker login` |
 
 Convenience examples:
 
@@ -84,11 +92,15 @@ Exclusion label logic: a container is skipped if either it has `docktor.ignore=t
 
 Notification suppression: if no vulnerability with severity >= `MIN_NOTIFY_SEVERITY` is found across all scanned images, the run exits without sending email (attachments are discarded after process exit).
 
+### Registry rate limits
+
+`check_image_update` consults remote registries to compare local digests. Docker Hub enforces aggressive anonymous limits, so Docktor  caches remote digests in `REGISTRY_CACHE_FILE` for `REGISTRY_CACHE_TTL_SECONDS` seconds and automatically backs off further lookups for `REGISTRY_RATE_LIMIT_BACKOFF_SECONDS` after any 429 response. Provide `REGISTRY_AUTH_USERNAME`/`REGISTRY_AUTH_PASSWORD` (Docker Hub credentials or token) to authenticate the Docker client and greatly expand the allowed request budget.
+
 ---
 
 ## Typing
 
-The project now uses structured types instead of loose dictionaries:
+The project uses structured types instead of loose dictionaries:
 
 - `domain_types.ScanResult`: dataclass representing a scanned image result
 - `domain_types.Vulnerability`: `TypedDict` subset of Trivy vulnerability fields actually consumed

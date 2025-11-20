@@ -19,6 +19,7 @@ services:
       MAIL_TO: "${MAIL_TO:-secops@example.com,devops@example.com}"
       TRIVY_ARGS: "--severity HIGH,CRITICAL --ignore-unfixed --timeout 10m"
       TRIVY_GITHUB_TOKEN: "${TRIVY_GITHUB_TOKEN:-}"
+      PREVENT_REDUNDANT_REPORTS: "${PREVENT_REDUNDANT_REPORTS:-true}"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - trivy-cache:/home/scanner/.cache/trivy

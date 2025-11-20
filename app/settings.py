@@ -15,6 +15,14 @@ Environment variables:
   LOG_LEVEL (str)    - Logging level (default: INFO)
   MIN_NOTIFY_SEVERITY (str) - Minimum severity that triggers email and inclusion in body (default: LOW)
   SCAN_SCOPE (str) - What containers to scan: 'ALL' (default) for all Docker containers visible to the daemon, 'COMPOSE' to restrict to containers that share the same docker-compose project label as this service.
+  PREVENT_REDUNDANT_REPORTS (bool) - If true, only send email if scan results changed since last run (default: false)
+  STATE_FILE (str) - Path to file storing last execution hash (default: /tmp/docktor_state.json)
+    REGISTRY_CACHE_FILE (str) - Path to cache remote registry digests (default: /tmp/docktor_registry_cache.json)
+    REGISTRY_CACHE_TTL_SECONDS (int) - Seconds to keep cached digests before refreshing (default: 21600)
+    REGISTRY_RATE_LIMIT_BACKOFF_SECONDS (int) - Seconds to back off after a registry 429 (default: 900)
+    REGISTRY_AUTH_USERNAME (str) - Optional username for authenticated registry lookups
+    REGISTRY_AUTH_PASSWORD (str) - Optional password/token for authenticated registry lookups
+    REGISTRY_AUTH_SERVER (str) - Registry server URL (default: https://index.docker.io/v1/)
 """
 from __future__ import annotations
 
@@ -40,6 +48,14 @@ class Settings:
     log_level: str
     min_notify_severity: str
     scan_scope: str  # 'ALL' or 'COMPOSE'
+    prevent_redundant_reports: bool
+    state_file: pathlib.Path
+    registry_cache_file: pathlib.Path
+    registry_cache_ttl_seconds: int
+    registry_rate_limit_backoff_seconds: int
+    registry_auth_username: str
+    registry_auth_password: str
+    registry_auth_server: str
 
     @staticmethod
     def load() -> "Settings":
@@ -67,6 +83,14 @@ class Settings:
             log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
             min_notify_severity=os.getenv("MIN_NOTIFY_SEVERITY", "LOW").upper(),
             scan_scope=os.getenv("SCAN_SCOPE", "ALL").upper(),
+            prevent_redundant_reports=os.getenv("PREVENT_REDUNDANT_REPORTS", "false").lower() in ["true", "1", "yes"],
+            state_file=pathlib.Path(os.getenv("STATE_FILE", "/tmp/docktor_state.json")),
+            registry_cache_file=pathlib.Path(os.getenv("REGISTRY_CACHE_FILE", "/tmp/docktor_registry_cache.json")),
+            registry_cache_ttl_seconds=int(os.getenv("REGISTRY_CACHE_TTL_SECONDS", "21600")), # 6 hours
+            registry_rate_limit_backoff_seconds=int(os.getenv("REGISTRY_RATE_LIMIT_BACKOFF_SECONDS", "900")),
+            registry_auth_username=os.getenv("REGISTRY_AUTH_USERNAME", ""),
+            registry_auth_password=os.getenv("REGISTRY_AUTH_PASSWORD", ""),
+            registry_auth_server=os.getenv("REGISTRY_AUTH_SERVER", "https://index.docker.io/v1/"),
         )
 
 settings = Settings.load()

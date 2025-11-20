@@ -1,77 +1,294 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-  <meta charset="utf-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Container Image Vulnerability Report</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', Arial, sans-serif; line-height: 1.4; color:#222; }
-    h1 { border-bottom:2px solid #444; padding-bottom:4px; }
-    table { border-collapse: collapse; width:100%; margin:1em 0; }
-    th, td { border:1px solid #ccc; padding:4px 6px; font-size: 14px; }
-    th { background:#f5f5f5; text-align:left; }
-    .sev-CRITICAL { background:#7f1d1d; color:#fff; }
-    .sev-HIGH { background:#b91c1c; color:#fff; }
-    .sev-MEDIUM { background:#f59e0b; }
-    .sev-LOW { background:#10b981; }
-    .sev-UNKNOWN { background:#6b7280; color:#fff; }
-    .small { font-size:12px; color:#555; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace; background:#f0f0f0; padding:2px 4px; border-radius:3px; }
+  <!--[if !mso]><!-->
+  <style type="text/css">
+    /* Mobile-first responsive styles - Gmail, Apple Mail, etc. */
+    @media only screen and (max-width: 600px) {
+      .container {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .mobile-padding {
+        padding: 16px !important;
+      }
+      .mobile-text {
+        font-size: 12px !important;
+      }
+      .mobile-title {
+        font-size: 20px !important;
+      }
+      .mobile-hide {
+        display: none !important;
+        max-height: 0 !important;
+        overflow: hidden !important;
+        mso-hide: all !important;
+      }
+      .mobile-show {
+        display: block !important;
+        max-height: none !important;
+      }
+      td[class="responsive-cell"] {
+        display: block !important;
+        width: 100% !important;
+      }
+    }
   </style>
+  <!--<![endif]-->
 </head>
-<body>
-  {% if logo_data_uri %}
-  <div style="text-align:center;margin:10px 0 20px;">
-    <img src="{{ logo_data_uri }}" alt="docktor logo" style="max-width:200px; width:200px; height:auto;" />
-  </div>
-  {% endif %}
-  <h1>Docktor: Here's your anamnesis! 🎉</h1>
-  <p class="small">Generated at: {{ generated_at }}</p>
-  <p>{{ results|length }} image(s) scanned.</p>
-  <table>
-    <thead>
-      <tr>
-        <th>Image</th>
-        <th>Containers</th>
-        <th>Total</th>
-        <th>Severities</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for r in results %}
-      <tr>
-        <td><code>{{ r.image }}</code></td>
-        <td>{{ r.binds|join(', ') if r.binds else '-' }}</td>
-        <td>{{ r.findings }}</td>
-        <td>
-          {% if r.sev_counts %}
-            {% for sev, count in r.sev_counts|dictsort %}
-              <span class="sev-{{ sev }}" style="display:inline-block; padding:1px 4px; margin:0 2px 2px 0; border-radius:3px;">{{ sev }}: {{ count }}</span>
-            {% endfor %}
-          {% else %}
-            <em>None</em>
+<body style="margin: 0; padding: 0; background-color: #fafafa; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+  <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #fafafa;">
+    <tr>
+      <td align="center" style="padding: 32px 16px;">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" class="container" style="max-width: 800px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px;">
+          <!-- Logo -->
+          {% if logo_data_uri %}
+          <tr>
+            <td align="center" class="mobile-padding" style="padding: 32px 32px 0;">
+              <img src="{{ logo_data_uri }}" alt="docktor logo" width="200" style="display: block; max-width: 200px; width: 100%; height: auto;" />
+            </td>
+          </tr>
           {% endif %}
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
+          
+          <!-- Header -->
+          <tr>
+            <td class="mobile-padding" style="padding: 32px 32px 16px;">
+              <h1 class="mobile-title" style="margin: 0; font-size: 28px; font-weight: 600; color: #111827; line-height: 1.2;">Docktor: Here's your anamnesis! 🎉</h1>
+            </td>
+          </tr>
+          
+          <!-- Meta Info -->
+          <tr>
+            <td class="mobile-padding" style="padding: 0 32px 24px;">
+              <table border="0" cellpadding="8" cellspacing="0" width="100%" style="background-color: #f0f9ff; border: 1px solid #e0e7ff; border-radius: 6px;">
+                <tr>
+                  <td class="responsive-cell mobile-text" style="font-size: 14px; color: #6b7280; padding: 8px;">
+                    <strong style="color: #111827;">Generated:</strong> {{ generated_at }}
+                  </td>
+                  <td class="responsive-cell mobile-text" style="font-size: 14px; color: #6b7280; padding: 8px;">
+                    <strong style="color: #111827;">Images Scanned:</strong> {{ results|length }}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <!-- Main Table -->
+          <tr>
+            <td class="mobile-padding" style="padding: 0 32px 24px;">
+              <!--[if !mso]><!-->
+              <!-- Desktop Table View -->
+              <div class="mobile-hide" style="display: block;">
+              <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border: 1px solid #e5e7eb; border-radius: 6px;">
+                <thead>
+                  <tr style="background-color: #f9fafb;">
+                    <th style="padding: 12px; text-align: left; font-size: 11px; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb;">Image</th>
+                    <th style="padding: 12px; text-align: left; font-size: 11px; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb;">Containers</th>
+                    <th style="padding: 12px; text-align: left; font-size: 11px; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb;">Total</th>
+                    <th style="padding: 12px; text-align: left; font-size: 11px; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb;">Severities</th>
+                    <th style="padding: 12px; text-align: left; font-size: 11px; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb;">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in results %}
+                  <tr style="background-color: #ffffff;">
+                    <td style="padding: 12px; font-size: 13px; color: #111827; border-bottom: 1px solid #e5e7eb;">
+                      <code style="font-family: 'SFMono-Regular', Menlo, Monaco, monospace; background-color: #f3f4f6; padding: 2px 6px; border-radius: 3px; font-size: 12px; border: 1px solid #e5e7eb; word-break: break-all;">{{ r.image }}</code>
+                    </td>
+                    <td style="padding: 12px; font-size: 13px; color: #374151; border-bottom: 1px solid #e5e7eb;">{{ r.binds|join(', ') if r.binds else '—' }}</td>
+                    <td style="padding: 12px; font-size: 13px; font-weight: 600; color: #111827; border-bottom: 1px solid #e5e7eb;">{{ r.findings }}</td>
+                    <td style="padding: 12px; font-size: 13px; border-bottom: 1px solid #e5e7eb;">
+                      {% if r.sev_counts %}
+                        {% for sev, count in r.sev_counts|dictsort %}
+                          {% if sev == 'CRITICAL' %}
+                            <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #dc2626; color: #ffffff; border: 1px solid #b91c1c; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                          {% elif sev == 'HIGH' %}
+                            <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #dc2626; color: #ffffff; border: 1px solid #b91c1c; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                          {% elif sev == 'MEDIUM' %}
+                            <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #f59e0b; color: #111827; border: 1px solid #d97706; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                          {% elif sev == 'LOW' %}
+                            <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #10b981; color: #ffffff; border: 1px solid #059669; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                          {% else %}
+                            <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #6b7280; color: #ffffff; border: 1px solid #4b5563; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                          {% endif %}
+                        {% endfor %}
+                      {% else %}
+                        <em style="color: #6b7280;">None</em>
+                      {% endif %}
+                    </td>
+                    <td style="padding: 12px; font-size: 13px; border-bottom: 1px solid #e5e7eb;">
+                      {% if r.update_available %}
+                        {% if r.registry_url %}
+                          <a href="{{ r.registry_url }}" target="_blank" style="display: inline-block; padding: 6px 12px; background-color: #f59e0b; color: #111827; border: 1px solid #d97706; border-radius: 4px; font-size: 11px; font-weight: 500; text-decoration: none;">⚠️ Update Available</a>
+                        {% else %}
+                          <span style="display: inline-block; padding: 6px 12px; background-color: #f59e0b; color: #111827; border: 1px solid #d97706; border-radius: 4px; font-size: 11px; font-weight: 500;">⚠️ Update Available</span>
+                        {% endif %}
+                      {% else %}
+                        <span style="color: #10b981; font-weight: 500;">✓ Up to date</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              </div>
+              <!--<![endif]-->
+              
+              <!-- Mobile Card View - Hidden by default, shown on mobile -->
+              {% for r in results %}
+              <!--[if !mso]><!-->
+              <div class="mobile-show" style="display: none; max-height: 0; overflow: hidden;">
+              <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 12px; background-color: #ffffff;">
+                <tr>
+                  <td style="padding: 12px;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                      <tr>
+                        <td style="padding-bottom: 8px;">
+                          <div style="font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Image</div>
+                          <code style="font-family: 'SFMono-Regular', Menlo, Monaco, monospace; background-color: #f3f4f6; padding: 2px 6px; border-radius: 3px; font-size: 11px; border: 1px solid #e5e7eb; word-break: break-all; display: inline-block;">{{ r.image }}</code>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding-bottom: 8px;">
+                          <div style="font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Containers</div>
+                          <div style="font-size: 13px; color: #374151;">{{ r.binds|join(', ') if r.binds else '—' }}</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding-bottom: 8px;">
+                          <div style="font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Total</div>
+                          <div style="font-size: 13px; font-weight: 600; color: #111827;">{{ r.findings }}</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding-bottom: 8px;">
+                          <div style="font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Severities</div>
+                          <div>
+                            {% if r.sev_counts %}
+                              {% for sev, count in r.sev_counts|dictsort %}
+                                {% if sev == 'CRITICAL' %}
+                                  <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #dc2626; color: #ffffff; border: 1px solid #b91c1c; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                                {% elif sev == 'HIGH' %}
+                                  <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #dc2626; color: #ffffff; border: 1px solid #b91c1c; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                                {% elif sev == 'MEDIUM' %}
+                                  <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #f59e0b; color: #111827; border: 1px solid #d97706; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                                {% elif sev == 'LOW' %}
+                                  <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #10b981; color: #ffffff; border: 1px solid #059669; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                                {% else %}
+                                  <span style="display: inline-block; padding: 3px 8px; margin: 2px; background-color: #6b7280; color: #ffffff; border: 1px solid #4b5563; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;">{{ sev }}: {{ count }}</span>
+                                {% endif %}
+                              {% endfor %}
+                            {% else %}
+                              <em style="color: #6b7280;">None</em>
+                            {% endif %}
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div style="font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Status</div>
+                          <div>
+                            {% if r.update_available %}
+                              {% if r.registry_url %}
+                                <a href="{{ r.registry_url }}" target="_blank" style="display: inline-block; padding: 6px 12px; background-color: #f59e0b; color: #111827; border: 1px solid #d97706; border-radius: 4px; font-size: 11px; font-weight: 500; text-decoration: none;">⚠️ Update Available</a>
+                              {% else %}
+                                <span style="display: inline-block; padding: 6px 12px; background-color: #f59e0b; color: #111827; border: 1px solid #d97706; border-radius: 4px; font-size: 11px; font-weight: 500;">⚠️ Update Available</span>
+                              {% endif %}
+                            {% else %}
+                              <span style="color: #10b981; font-weight: 500;">✓ Up to date</span>
+                            {% endif %}
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+              </div>
+              <!--<![endif]-->
+              {% endfor %}
+            </td>
+          </tr>
+
+          {% if grouped_vulnerabilities %}
+          <!-- Vulnerabilities Section -->
+          <tr>
+            <td class="mobile-padding" style="padding: 0 32px 16px;">
+              <h2 class="mobile-title" style="margin: 24px 0 16px; font-size: 20px; font-weight: 600; color: #111827; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb;">Vulnerabilities</h2>
+            </td>
+          </tr>
+          
+          {% for g in grouped_vulnerabilities %}
+          <tr>
+            <td class="mobile-padding" style="padding: 0 32px 24px;">
+              <h3 class="mobile-text" style="margin: 0 0 16px; font-size: 16px; font-weight: 600; color: #111827;">
+                Image: <code style="font-family: 'SFMono-Regular', Menlo, Monaco, monospace; background-color: #f3f4f6; padding: 2px 6px; border-radius: 3px; font-size: 14px; border: 1px solid #e5e7eb; word-break: break-all;">{{ g.image }}</code>
+              </h3>
+              
+              {% for sev in g.severities %}
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 16px;">
+                  <tr>
+                    <td>
+                      {% if sev['severity'] == 'CRITICAL' %}
+                        <h4 style="margin: 0 0 12px; display: inline-block; padding: 4px 10px; background-color: #dc2626; color: #ffffff; border: 1px solid #b91c1c; border-radius: 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">{{ sev['severity'] }} ({{ sev['items']|length }})</h4>
+                      {% elif sev['severity'] == 'HIGH' %}
+                        <h4 style="margin: 0 0 12px; display: inline-block; padding: 4px 10px; background-color: #dc2626; color: #ffffff; border: 1px solid #b91c1c; border-radius: 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">{{ sev['severity'] }} ({{ sev['items']|length }})</h4>
+                      {% elif sev['severity'] == 'MEDIUM' %}
+                        <h4 style="margin: 0 0 12px; display: inline-block; padding: 4px 10px; background-color: #f59e0b; color: #111827; border: 1px solid #d97706; border-radius: 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">{{ sev['severity'] }} ({{ sev['items']|length }})</h4>
+                      {% elif sev['severity'] == 'LOW' %}
+                        <h4 style="margin: 0 0 12px; display: inline-block; padding: 4px 10px; background-color: #10b981; color: #ffffff; border: 1px solid #059669; border-radius: 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">{{ sev['severity'] }} ({{ sev['items']|length }})</h4>
+                      {% else %}
+                        <h4 style="margin: 0 0 12px; display: inline-block; padding: 4px 10px; background-color: #6b7280; color: #ffffff; border: 1px solid #4b5563; border-radius: 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">{{ sev['severity'] }} ({{ sev['items']|length }})</h4>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  
+                  {% for item in sev['items'] %}
+                  <tr>
+                    <td>
+                      <table border="0" cellpadding="12" cellspacing="0" width="100%" style="margin-bottom: 12px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 6px; {% if sev['severity'] == 'CRITICAL' %}border-left: 4px solid #dc2626;{% elif sev['severity'] == 'HIGH' %}border-left: 4px solid #dc2626;{% elif sev['severity'] == 'MEDIUM' %}border-left: 4px solid #f59e0b;{% elif sev['severity'] == 'LOW' %}border-left: 4px solid #10b981;{% else %}border-left: 4px solid #cbd5e1;{% endif %}">
+                        <tr>
+                          <td class="mobile-padding" style="padding: 12px;">
+                            <div style="font-weight: 600; color: #111827; margin-bottom: 4px; word-break: break-word;">{{ item.VulnerabilityID }}</div>
+                            <div class="mobile-text" style="font-size: 13px; color: #6b7280; margin-bottom: 8px; word-break: break-word;">
+                              Package: <code style="font-family: 'SFMono-Regular', Menlo, Monaco, monospace; background-color: #f3f4f6; padding: 2px 6px; border-radius: 3px; font-size: 12px; border: 1px solid #e5e7eb; word-break: break-all;">{{ item.PkgName }}</code>
+                              <span style="margin: 0 4px;">•</span>
+                              Installed: <code style="font-family: 'SFMono-Regular', Menlo, Monaco, monospace; background-color: #f3f4f6; padding: 2px 6px; border-radius: 3px; font-size: 12px; border: 1px solid #e5e7eb; word-break: break-all;">{{ item.InstalledVersion }}</code>
+                              {% if item.FixedVersion %}
+                                <span style="margin: 0 4px;">→</span>
+                                Fixed: <code style="font-family: 'SFMono-Regular', Menlo, Monaco, monospace; background-color: #f3f4f6; padding: 2px 6px; border-radius: 3px; font-size: 12px; border: 1px solid #e5e7eb; word-break: break-all;">{{ item.FixedVersion }}</code>
+                              {% endif %}
+                            </div>
+                            <div class="mobile-text" style="font-size: 13px; color: #6b7280; line-height: 1.5; word-break: break-word;">
+                              {{ item.Title or item.Description | truncate(200, True, '…') }}
+                            </div>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </table>
+              {% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% endif %}
+
+          <!-- Footer -->
+          <tr>
+            <td class="mobile-padding mobile-text" style="padding: 24px 32px 32px; border-top: 1px solid #e5e7eb;">
+              <p style="margin: 0; text-align: center; font-size: 13px; color: #6b7280;">
+                Full JSON reports attached (if enabled).
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
   </table>
-
-  {% if grouped_vulnerabilities %}
-  <h2>Vulnerabilities</h2>
-  {% for g in grouped_vulnerabilities %}
-    <h3>Image: <code>{{ g.image }}</code></h3>
-    {% for sev in g.severities %}
-      <h4 class="sev-{{ sev['severity'] }}" style="padding:4px 6px; display:inline-block; border-radius:4px;">{{ sev['severity'] }} ({{ sev['items']|length }})</h4>
-      {% for item in sev['items'] %}
-        <div style="margin:0 0 0.75em 0.5em; border-left:3px solid #ccc; padding-left:8px;">
-          <strong>{{ item.VulnerabilityID }}</strong> in <code>{{ item.PkgName }}</code> ({{ item.InstalledVersion }} → {{ item.FixedVersion or 'n/a' }})<br/>
-          <span class="small">{{ item.Title or item.Description | truncate(180, True, '…') }}</span>
-        </div>
-      {% endfor %}
-    {% endfor %}
-  {% endfor %}
-  {% endif %}
-
-  <p class="small">Full JSON reports attached (if enabled).</p>
 </body>
 </html>
